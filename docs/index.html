@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yes Bank Stock Closing Price Prediction — Interactive Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot"></span>
+        <span>Yes Bank Stock Analytics</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#explorer">Price Explorer</a>
+        <a href="#eda">EDA Insights</a>
+        <a href="#ml-lab">Regression Lab</a>
+        <a href="#predictor">Predictor</a>
+        <a href="#deliverables">Deliverables</a>
+        <a class="nav-cta" href="https://github.com/bala2007-lgtm113/yes-bank-stock-price-prediction" target="_blank" rel="noopener">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <section id="top" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">EDA &amp; Leak-Free ML Showcase • Jul 2005 – Nov 2020</span>
+        <h1>Yes Bank Stock Closing Price Prediction</h1>
+        <p>
+          Explore 15 years of monthly OHLC price data across steady growth, peak rally, and the
+          September 2018 governance crisis. Compare same-month OHLC regression against strictly
+          causal pre-trade forecasting — powered live in your browser.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#explorer">Explore Interactive Charts</a>
+          <a class="btn btn-secondary" href="#ml-lab">Try Live Regression Lab</a>
+          <a class="btn btn-secondary" href="https://github.com/bala2007-lgtm113/yes-bank-stock-price-prediction/blob/main/Yes_Bank_Stock_Price_Prediction_Insights.pptx" target="_blank" rel="noopener">Download PPTX</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-header">
+          <span>Monthly Close (INR) • 185 Records</span>
+          <span class="badge-crisis">Sep 2018 Crisis</span>
+        </div>
+        <div class="chart-wrap" id="hero-spark"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container kpi-strip">
+    <div class="kpi-grid" id="kpi-grid"></div>
+  </div>
+
+  <main class="container">
+    <!-- PRICE EXPLORER -->
+    <section id="explorer">
+      <div class="section-head">
+        <div class="section-kicker">01 • Interactive Explorer</div>
+        <h2>Price Trajectory &amp; Candlestick Explorer</h2>
+        <p>Switch between line and candlestick views, filter by market regime, and overlay strictly causal moving averages.</p>
+      </div>
+      <div class="card">
+        <div class="card-title-row">
+          <div class="control-row" id="regime-filters">
+            <button class="chip active" data-regime="All">All (185)</button>
+            <button class="chip teal" data-regime="Growth">Growth 2005–13 (102)</button>
+            <button class="chip blue" data-regime="Rally">Rally 2014–18 (56)</button>
+            <button class="chip crimson" data-regime="Crisis">Crisis 2018–20 (27)</button>
+          </div>
+          <div class="control-row">
+            <button class="chip active" data-mode="line">Line</button>
+            <button class="chip" data-mode="candle">Candlestick</button>
+            <label class="toggle-label"><input type="checkbox" id="toggle-ma3" checked /> MA-3 Lag</label>
+            <label class="toggle-label"><input type="checkbox" id="toggle-ma12" checked /> MA-12 Lag</label>
+          </div>
+        </div>
+        <div class="chart-wrap" id="main-chart"></div>
+        <p class="card-note">
+          Causal overlays use <code>Close.shift(1).rolling(k).mean()</code> so month <em>t</em> never leaks into its own rolling predictors. Hover any point or candle for full OHLC details.
+        </p>
+      </div>
+    </section>
+
+    <!-- EDA INSIGHTS -->
+    <section id="eda">
+      <div class="section-head">
+        <div class="section-kicker">02 • Exploratory Data Analysis</div>
+        <h2>Distributions, Hypothesis Check &amp; Correlations</h2>
+        <p>All charts and statistics are computed dynamically from the embedded 185-row dataset.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Yearly Average Close vs. Peak High</h3>
+            <span style="font-size:0.78rem;color:var(--muted);">2005 – 2020</span>
+          </div>
+          <div class="chart-wrap" id="yearly-chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h3 id="hist-title">Close Price Distribution</h3>
+            <div class="control-row">
+              <button class="chip active" data-hist="raw">Raw Close</button>
+              <button class="chip teal" data-hist="log">log1p(Close)</button>
+            </div>
+          </div>
+          <div class="chart-wrap" id="hist-chart"></div>
+          <p class="card-note" id="hist-note"></p>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-1">
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Intra-Month Volatility (High − Low)</h3>
+            <span style="font-size:0.78rem;color:var(--crimson);font-weight:600;">Crisis Highlighted</span>
+          </div>
+          <div class="chart-wrap" id="vol-chart"></div>
+          <p class="card-note">Max intra-month spread reaches <strong>₹183.85</strong> in Sep-18 versus a median of <strong>₹13.45</strong>.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Average Monthly Return % (Seasonality)</h3>
+            <span style="font-size:0.78rem;color:var(--muted);">Jan – Dec</span>
+          </div>
+          <div class="chart-wrap" id="season-chart"></div>
+          <p class="card-note">Extreme crisis drawdowns heavily influence individual month averages on a 15-year series.</p>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-1">
+        <div class="card">
+          <div class="card-title-row">
+            <h3 id="hypo-title">Hypothesis: Close(n) vs. Open(n+1)</h3>
+            <span id="hypo-badge" class="badge-crisis" style="background:var(--teal-soft);color:var(--teal);border-color:rgba(13,148,136,0.3);"></span>
+          </div>
+          <div class="chart-wrap" id="scatter-chart"></div>
+          <p class="card-note">Points hug the dashed <code>y = x</code> line, confirming near-exact session rollover across consecutive months.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Pearson Correlation Heatmap</h3>
+            <span style="font-size:0.78rem;color:var(--muted);">Raw &amp; Causal Features</span>
+          </div>
+          <div class="heatmap-grid" id="heatmap-grid"></div>
+          <p class="card-note">Price-level features exhibit <code>r &gt; 0.97</code> collinearity, motivating regularized regression (Ridge/Lasso/ElasticNet).</p>
+        </div>
+      </div>
+
+      <div class="card mt-1">
+        <div class="card-title-row">
+          <h3>Descriptive Statistics &amp; IQR Outlier Audit</h3>
+          <span style="font-size:0.78rem;color:var(--teal);font-weight:700;">0 Nulls • 0 Duplicates • 0 OHLC Violations</span>
+        </div>
+        <div class="table-wrap" id="stats-table"></div>
+      </div>
+    </section>
+
+    <!-- LIVE REGRESSION LAB -->
+    <section id="ml-lab">
+      <div class="section-head">
+        <div class="section-kicker">03 • Live In-Browser ML</div>
+        <h2>Leak-Free Regression Lab</h2>
+        <p>
+          Fits OLS / Ridge regression directly in JavaScript on a chronological 80/20 split with train-only
+          <code>StandardScaler</code>. Compare same-month OHLC against strictly causal pre-trade forecasting.
+        </p>
+      </div>
+      <div class="card">
+        <div class="ml-controls">
+          <div class="field">
+            <label>Experiment Feature Set</label>
+            <div class="control-row" id="exp-toggle">
+              <button class="chip active" data-exp="ohlc">Exp A: OHLC (Baseline)</button>
+              <button class="chip teal" data-exp="causal">Exp B: Causal Log-Log (Pre-Trade)</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Model Type</label>
+            <div class="control-row" id="model-toggle">
+              <button class="chip active" data-model="ridge">Ridge (L2)</button>
+              <button class="chip" data-model="ols">Linear (OLS)</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Ridge Alpha (α) <span id="alpha-val" style="color:var(--teal);">1.0</span></label>
+            <input type="range" id="alpha-slider" min="0" max="25" step="0.1" value="1.0" />
+          </div>
+        </div>
+
+        <div class="metrics-row" id="ml-metrics"></div>
+
+        <div class="grid-2">
+          <div>
+            <h3 style="margin:0 0 0.6rem;font-size:0.96rem;color:var(--navy);">Test Period: Actual vs. Predicted Close</h3>
+            <div class="chart-wrap" id="pred-chart"></div>
+          </div>
+          <div>
+            <h3 style="margin:0 0 0.6rem;font-size:0.96rem;color:var(--navy);">Residuals vs. Predicted Close</h3>
+            <div class="chart-wrap" id="resid-chart"></div>
+          </div>
+        </div>
+
+        <div class="card-note" id="coef-summary" style="margin-top:0.9rem;"></div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE PREDICTOR -->
+    <section id="predictor">
+      <div class="section-head">
+        <div class="section-kicker">04 • Interactive Estimator</div>
+        <h2>What-If Closing Price Predictor</h2>
+        <p>Uses the currently active live-fitted model from the Regression Lab above to estimate a monthly closing price.</p>
+      </div>
+      <div class="card">
+        <div class="predictor-grid">
+          <div>
+            <div class="input-group" id="predictor-inputs"></div>
+            <p class="card-note" id="predictor-mode-note" style="margin-top:0.75rem;"></p>
+          </div>
+          <div class="pred-output">
+            <div class="plbl">Predicted Monthly Close</div>
+            <div class="pval" id="pred-value">₹—</div>
+            <div class="psub" id="pred-sub">Adjust inputs to update estimate</div>
+          </div>
+        </div>
+        <div class="disclaimer">
+          <strong>Educational Disclaimer:</strong> Historical regression on 2005–2020 monthly OHLC data is for analytical and portfolio demonstration only — not financial advice. Past prices cannot anticipate unexpected governance or macroeconomic shocks.
+        </div>
+      </div>
+    </section>
+
+    <!-- DELIVERABLES -->
+    <section id="deliverables">
+      <div class="section-head">
+        <div class="section-kicker">05 • Project Resources</div>
+        <h2>Code, Notebook, Dataset &amp; Presentation</h2>
+        <p>Explore the full reproducible codebase and submission artifacts on GitHub.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card dl-card">
+          <div>
+            <div class="dl-tag">Modular Python</div>
+            <h3>ML Pipeline Script</h3>
+            <p>CLI-runnable pipeline generating all 20 UBM charts, centered VIF, 6 tuned models, and CSV reports.</p>
+          </div>
+          <a class="dl-link" href="https://github.com/bala2007-lgtm113/yes-bank-stock-price-prediction/blob/main/src/yes_bank_pipeline.py" target="_blank" rel="noopener">View yes_bank_pipeline.py →</a>
+        </div>
+
+        <div class="card dl-card teal">
+          <div>
+            <div class="dl-tag">Jupyter / Colab</div>
+            <h3>100-Cell Submission Notebook</h3>
+            <p>Complete EDA, storytelling Q&amp;A for all 20 charts, preprocessing, tuning, and business conclusions.</p>
+          </div>
+          <a class="dl-link" href="https://github.com/bala2007-lgtm113/yes-bank-stock-price-prediction/blob/main/notebooks/Yes_Bank_Stock_Price_Prediction.ipynb" target="_blank" rel="noopener">Open Notebook →</a>
+        </div>
+
+        <div class="card dl-card amber">
+          <div>
+            <div class="dl-tag">Presentation</div>
+            <h3>12-Slide Insights PPTX</h3>
+            <p>Widescreen PowerPoint deck with editable native tables, vector charts, and executive recommendations.</p>
+          </div>
+          <a class="dl-link" href="https://github.com/bala2007-lgtm113/yes-bank-stock-price-prediction/blob/main/Yes_Bank_Stock_Price_Prediction_Insights.pptx" target="_blank" rel="noopener">Download PPTX →</a>
+        </div>
+
+        <div class="card dl-card crimson">
+          <div>
+            <div class="dl-tag">Raw Data</div>
+            <h3>Monthly OHLC CSV</h3>
+            <p>185 clean monthly records from Jul-2005 to Nov-2020 with zero missing or duplicate values.</p>
+          </div>
+          <a class="dl-link" href="https://github.com/bala2007-lgtm113/yes-bank-stock-price-prediction/blob/main/data/data_YesBank_StockPrices.csv" target="_blank" rel="noopener">View CSV Dataset →</a>
+        </div>
+
+        <div class="card dl-card">
+          <div>
+            <div class="dl-tag">Quality Tests</div>
+            <h3>Data Integrity Suite</h3>
+            <p>Dependency-free unit tests verifying schema, date sequence, uniqueness, and OHLC price bounds.</p>
+          </div>
+          <a class="dl-link" href="https://github.com/bala2007-lgtm113/yes-bank-stock-price-prediction/blob/main/tests/test_dataset.py" target="_blank" rel="noopener">View test_dataset.py →</a>
+        </div>
+
+        <div class="card dl-card teal">
+          <div>
+            <div class="dl-tag">Documentation</div>
+            <h3>Repository README</h3>
+            <p>Full setup instructions, verified stats, Mermaid architecture diagram, and quickstart commands.</p>
+          </div>
+          <a class="dl-link" href="https://github.com/bala2007-lgtm113/yes-bank-stock-price-prediction" target="_blank" rel="noopener">Browse GitHub Repo →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Yes Bank Stock Closing Price Prediction • Interactive Portfolio Dashboard</span>
+      <span>Built from verified 185-row monthly OHLC data • <a href="https://github.com/bala2007-lgtm113/yes-bank-stock-price-prediction" target="_blank" rel="noopener">GitHub</a></span>
+    </div>
+  </footer>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
